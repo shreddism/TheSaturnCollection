@@ -2,7 +2,7 @@
 
 ### Most Recent Update
 
-1.2.1.0 - Releases page will have update notes.
+1.2.2.0 - Releases page will have update notes.
 
 # Important
 
