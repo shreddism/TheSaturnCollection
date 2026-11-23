@@ -22,15 +22,15 @@ namespace Saturn
         public double AccelResponseHover { get; set; } = 0.0;
         public double AreaScaleHover { get; set; } = 1.0;
         public double XModifierHover { get; set; } = 1.0;
-        public double PredictionRatioHover { get; set; } = 1.0;
+        public double PredictionRatioHover { get; set; } = 0.0;
 
         public double TimeScale { get; set; } = 1.0;
         public double DistanceSmoothingTimeScale { get; set; } = 1.0;
         public double AccelResponseTimeScale { get; set; } = 1.0;
         public double DistanceSmoothingPower { get; set; } = 2.0;
         public double AccelResponsePower { get; set; } = 3.0;
-        public double AccelResponseBaseInnerDistanceThreshold { get; set; } = 500.0;
-        public double AccelResponseBaseOuterDistanceThreshold { get; set; } = 3500.0;
+        public double AccelResponseBaseInnerDistanceThreshold { get; set; } = 250.0;
+        public double AccelResponseBaseOuterDistanceThreshold { get; set; } = 1000.0;
         public double InnerRadiusRecoveryLimit { get; set; } = 1.0;
         public bool UseDirectionForClamping { get; set; } = true;
 

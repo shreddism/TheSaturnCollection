@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using OpenTabletDriver.Plugin;
 
 namespace Saturn 
 {
@@ -84,6 +85,43 @@ namespace Saturn
             return sum;
         }
 
+        public static void IDTablet(string name, ref bool iflag, ref int tabletType) {
+            if (!iflag){
+                iflag = true;
+                Identify(name, ref tabletType);
+                Log.Write("Multifilter", "Tablet: " + name);
+                switch (tabletType) {
+                    case 1:
+                        Log.Write("Multifilter", "Prediction is enhanced heavily.");
+                        Log.Write("Multifilter", "Press/lift bugging is mitigated.");
+                        Log.Write("Multifilter", "Confident timing system is in use.");
+                    break;
+                    case 2:
+                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
+                        Log.Write("Multifilter", "Press/lift bugging is mitigated (hopefully).");
+                    break;
+                    case 3:
+                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
+                    break;
+                    case 4:
+                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
+                    break;
+                    case 5:
+                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
+                        Log.Write("Multifilter", "Press/lift bugging is mitigated (hopefully).");
+                    break;
+                    case 6:
+                        Log.Write("Multifilter", "Prediction is enhanced.");
+                        Log.Write("Multifilter", "Hover bugging when interacting with certain settings is mitigated.");
+                        Log.Write("Multifilter", "Button-press bugging is mitigated.");
+                    break;
+                    default:
+                        Log.Write("Multifilter", "No changes to be made.");
+                    break;
+                }
+            }
+        }
+
         public static void Identify(string name, ref int ID) 
         {
             switch (name) {
@@ -161,7 +199,51 @@ namespace Saturn
             }
         }
 
-        /*public static void PlotD(string c, Double2 p, bool t) 
+        public static int ReportRateCheck(int tabletType, double reportMsAvg, bool interp, ref bool modLikely) {
+            int res = 0;
+
+            if (tabletType == 1 && reportMsAvg <= 2.5) {
+                res = -1;
+            }
+
+            if (tabletType == 2 && reportMsAvg <= 4.0) {
+                res = -2;
+            }
+
+            if (tabletType == 3 && reportMsAvg <= 6.0) {
+                res = -3;
+            }
+
+            if (tabletType == 4 && reportMsAvg <= 4.0) {
+                res = -4;
+            }
+
+            if (tabletType == 5 && reportMsAvg <= 3.5) {
+                res = -5;
+            }
+
+            if (tabletType == 6 && reportMsAvg <= 3.0) {
+                res = -6;
+            }
+
+            if (tabletType == 0 && reportMsAvg <= 2.5) {
+                res = -100;
+            }
+
+            if (res < 0 && !modLikely) {
+                modLikely = true;
+                Log.Write("Multifilter", "The filter is recieving reports at a fast rate. The tablet could be modded. Usual changes are reverted.", LogLevel.Info, false, false);
+                Log.Write("Multifilter", "If your tablet is not modded, you should make sure you know what you are doing.", LogLevel.Info, false, false);
+
+                if (interp) {
+                    Log.Write("Multifilter", "Interpolation is now linear. Don't expect it, or prediction, to be good.", LogLevel.Warning, false, false);
+                }
+            }
+
+            return res;
+        }
+
+        public static void PlotD(string c, Double2 p, bool t) 
         {
             Console.Write(c + "x");
             Console.WriteLine(p.X);
@@ -175,7 +257,7 @@ namespace Saturn
         
         public static void PointGraph(string c, Double2 p, long i) {
             Console.WriteLine(c + "_{" + i + "}=(" + p.X + "," + -p.Y + ")");
-        }*/
+        }
     }
 
     public struct Double2 

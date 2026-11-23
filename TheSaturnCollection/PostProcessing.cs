@@ -49,6 +49,35 @@ namespace Saturn
         }
         public double _rounding = 0.0;
 
+        [Property("Forced Pressure Send Chatter"), DefaultPropertyValue(0.0), Unit("px"), ToolTip(
+            "In some cases, a drawing application will not detect increased pressure unless the cursor has moved some amount.\n" +
+            "If this is above 0, then the position will move the setting's amount away from the rounded position\n" +
+            "when the pressure changes."
+        )]
+        public double chatter { 
+            set => _chatter = Math.Max(0.0, value);
+            get => _chatter;
+        }
+        public double _chatter = 0.0;
+
+        [Property("Final Position EMA Weight"), DefaultPropertyValue(1.0), ToolTip(
+            ""
+        )]
+        public double finalPosWeight { 
+            set => _finalPosWeight = Math.Max(0.0, value);
+            get => _finalPosWeight;
+        }
+        public double _finalPosWeight = 1.0;
+
+        [Property("Final Pressure EMA Weight"), DefaultPropertyValue(1.0), ToolTip(
+            ""
+        )]
+        public double finalPressureWeight { 
+            set => _finalPressureWeight = Math.Max(0.0, value);
+            get => _finalPressureWeight;
+        }
+        public double _finalPressureWeight = 1.0;
+
         public override PipelinePosition Position => PipelinePosition.PostTransform;
 
         public override event Action<IDeviceReport>? Emit;
@@ -121,22 +150,56 @@ namespace Saturn
                     else compPosition = lockPosition;
 
                     if (rounding != 0.0) {
-                        outputPosition = Double2.Round(compPosition / rounding, 1) * rounding;
+                        roundedPosition = Double2.Round(compPosition / rounding, 1) * rounding;
                     }
-                    else outputPosition = compPosition;
+                    else roundedPosition = compPosition;
+
+                    if (chatter != 0.0) {
+                        if (report.Pressure != savedPressure) {
+                            savedPressure = report.Pressure;
+                            oscTick *= -1.01;
+                            oscTick += double.Sign(oscTick) * 0.5 * Math.PI;
+                            Double2 yer = Double2.Rotate(new Double2(chatter, 0), oscTick);
+                            yer.X *= 0.5;
+                            yer = chatter * yer.Normalize();
+                            chatteredPosition = roundedPosition + yer;
+                            if (Math.Abs(oscTick) > 25.0) 
+                                oscTick *= 0.1; 
+                        }
+                        else chatteredPosition = roundedPosition;
+                    }
+                    else chatteredPosition = roundedPosition;
+
+                    if (finalPosWeight != 1.0) {
+                        if (outputPosition == new Double2(-1, -1))
+                            outputPosition = chatteredPosition;
+                        outputPosition = Double2.Lerp(outputPosition, chatteredPosition, finalPosWeight);
+                    }
+                    else outputPosition = chatteredPosition;
+
+                    if (finalPressureWeight != 1.0) {
+                        outputPressure = double.Lerp(outputPressure, (double)report.Pressure, finalPressureWeight);
+                    }
+                    else outputPressure = report.Pressure;
 
                     outputPosition = Double2.Clamp(outputPosition, minPoint, maxPoint);
 
                     lastPosition = currPosition;
 
                     report.Position = outputPosition.AsVector2();
+                    report.Pressure = (uint)outputPressure;
                 }
             }
             Emit.Invoke(value);
         }
 
-        Double2 currPosition, lastPosition, lockPosition, compPosition, outputPosition;
+        Double2 currPosition, lastPosition, lockPosition;
+        Double2 compPosition, roundedPosition, chatteredPosition;
+        Double2 outputPosition = new Double2(-1, -1);
         int lockCode = 1;
+        double oscTick = 1.0;
+        uint savedPressure;
+        double outputPressure;
         Double2 displayCenter, displayArea, relativeCenter;
         Double2 minPoint, maxPoint;
         OutputMode outputMode;

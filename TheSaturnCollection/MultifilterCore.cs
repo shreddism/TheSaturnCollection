@@ -33,13 +33,14 @@ namespace Saturn
             name = m.Tablet.Properties.Name;
 
             if (tabletToggle)
-                IDTablet(name, ref tabletType);
+                IDTablet(name, ref iflag, ref tabletType);
 
             SetValues();
 
             frameShiftU = frameShift;
             rInnerU = rInner;
             stockWeightU = stockWeight;
+
             smoothDistU = smoothDist;
             sepMultU = sepMult;
             aResponseU = aResponse;
@@ -79,6 +80,7 @@ namespace Saturn
 
         public void HandleConsume(ITabletReport report)
         {
+
             if (ExGate && config.Enabled) {
                 if (config.HoverSettingsEnabled) {
                     if (report.Pressure == 0 && (pressure[0] > 0 || gtick == 0)) {
@@ -138,44 +140,9 @@ namespace Saturn
                 }
 
                 if ((tick > 50) && (tick < 1000) && (tabletType >= 0)) {
-
-                    if (tabletType == 1 && reportMsAvg <= 2.5) {
-                        SwapID(-1);
-                    }
-
-                    if (tabletType == 2 && reportMsAvg <= 4.0) {
-                        SwapID(-2);
-                    }
-
-                    if (tabletType == 3 && reportMsAvg <= 6.0) {
-                        SwapID(-3);
-                    }
-
-                    if (tabletType == 4 && reportMsAvg <= 4.0) {
-                        SwapID(-4);
-                    }
-
-                    if (tabletType == 5 && reportMsAvg <= 3.5) {
-                        SwapID(-5);
-                    }
-
-                    if (tabletType == 6 && reportMsAvg <= 3.0) {
-                        SwapID(-6);
-                    }
-
-                    if (tabletType == 0 && reportMsAvg <= 2.5) {
-                        SwapID(-100);
-                    }
-
-                    if (tabletType < 0 && !modLikely) {
-                        modLikely = true;
-                        Log.Write("Multifilter", "The filter is recieving reports at a fast rate. The tablet could be modded. Usual changes are reverted.", LogLevel.Info, false, false);
-                        Log.Write("Multifilter", "If your tablet is not modded, you should make sure you know what you are doing.", LogLevel.Info, false, false);
-
-                        if (interp) {
-                            Log.Write("Multifilter", "Interpolation is now linear. Don't expect it, or prediction, to be good.", LogLevel.Warning, false, false);
-                        }
-                    }
+                    int check = ReportRateCheck(tabletType, reportMsAvg, interp, ref modLikely);
+                    if (check < 0) 
+                        SwapID(check);  
                 }
             }
             else {
@@ -523,6 +490,9 @@ namespace Saturn
                             ringDir = ringDirLength * move.Normalize();
                         }
                         else {
+                            if (move == Double2.Zero)
+                                move = dist;
+                                
                             double recoveryScale = Smoothstep(ringDirLength, 0, rInnerU);
                             clampHold = input - double.Lerp(dist.Length(), rInnerU, recoveryScale) * Double2.Lerp(dist.Normalize(), move.Normalize(), recoveryScale).Normalize();
                         }
@@ -559,6 +529,16 @@ namespace Saturn
                     double lerpWeight = UAdjust(inversion(Smoothstep(ringDirLength, Math.Min(2.5, Math.Max(0.5, rInnerU * 0.1)), rInnerU + 5.0), 1.75, 1.25), txwa);
 
                     clampOutput = Double2.Lerp(clampOutput, recoveryPoint, lerpWeight);
+
+                    if (useDirectionForClamping && ringDir != Double2.Zero) {
+                        Double2 newHoldDist = (input - clampHold);
+                        if (newHoldDist != Double2.Zero) {
+                            double newHoldDistLength = newHoldDist.Length();
+                            Double2 newHold = input - newHoldDistLength * Double2.Lerp(newHoldDist.Normalize(), move.Normalize(), lerpWeight).Normalize();
+                            if (newHold != input) 
+                                clampHold = newHold;
+                        }
+                    }
 
                     double newDistLength = Double2.Distance(recoveryPoint, clampOutput);
 
@@ -599,30 +579,42 @@ namespace Saturn
 
         void AEMA(Double2 input) 
         {
-            if ((stockWeightU < 1.0) || (smoothDistU > 0.0)) {
-                Double2 dist = input - smoothHold;
+            if (smoothDistU > 0.0) {
+                Double2 dist = input - dsHold;
                 double distLength = dist.Length();
                 double mLength = DSFunction(distLength);
-                double wcon = WireWeightAdjust(stockWeightU * Default(mLength / distLength, 0), expect, updateTime, wireAdjustFlag);
+                double aWeight = WireWeightAdjust(Default(mLength / distLength, 0), expect, updateTime, wireAdjustFlag);
 
-                double twcon = (ExGate && config.Enabled && (timeScaleU * distanceSmoothingTimeScaleU != 1.0)) ? 
-                    UAdjust(wcon, timeScaleU * distanceSmoothingTimeScaleU) :
-                    wcon;
+                double tWeight = (ExGate && config.Enabled && (timeScaleU * distanceSmoothingTimeScaleU != 1.0)) ? 
+                    UAdjust(aWeight, timeScaleU * distanceSmoothingTimeScaleU) :
+                    aWeight;
 
-
-                smoothHold += twcon * dist;
-                smoothOutput = smoothHold;
+                dsHold += tWeight * dist;
+                dsOutput = dsHold;
 
                 if (sepMultU > 0 && mLength > 0) {
                     if (!(wireFlag) || updateTime / expect > 0.99) 
                         sepScale = Smoothstep(distLength, -0.01, smoothDistU * sepMultU);
                     
-                    smoothOutput = Double2.Lerp(smoothHold, Double2.Lerp(smoothHold, input, stockWeightU), sepScale);
+                    dsOutput = Double2.Lerp(dsHold, input, sepScale);
                 }
             }
             else {
-                smoothHold = input;
-                smoothOutput = input;
+                dsHold = input;
+                dsOutput = input;
+            }
+
+            if (stockWeightU < 1.0) {
+                double aWeight = WireWeightAdjust(stockWeightU, expect, updateTime, wireAdjustFlag);
+
+                double tWeight = (ExGate && config.Enabled && timeScaleU != 1.0) ? 
+                    UAdjust(aWeight, timeScaleU) :
+                    aWeight;
+
+                smoothOutput = Double2.Lerp(smoothOutput, dsOutput, aWeight);
+            }
+            else {
+                smoothOutput = dsOutput;
             }
 
             if (aResponseU > 0) {
@@ -634,9 +626,9 @@ namespace Saturn
                         aFactor3 = Smoothstep(vel[0] + accel[0], 250.0 * areaScaleU, 500.0 * areaScaleU);
                     }
                     else {
-                        Double2 rd0 = (smpos[0] - smpos[5]);
-                        Double2 rd1 = (smpos[5] - smpos[10]);
-                        Double2 rd2 = (smpos[10] - smpos[15]);
+                        Double2 rd0 = (smpos[0] - smpos[4]);
+                        Double2 rd1 = (smpos[4] - smpos[8]);
+                        Double2 rd2 = (smpos[8] - smpos[12]);
                         double ra0 = (rd0.Length() - rd1.Length());
                         Double2 rdd0 = (rd0-rd1);
                         Double2 rdd1 = (rd1-rd2);
@@ -661,8 +653,6 @@ namespace Saturn
             else {
                 adaptOutput = smoothOutput;
             }
-
-
         }
 
         public double DSFunction(double dist) 
@@ -701,7 +691,8 @@ namespace Saturn
             clampHold = pos[0];
             lastClampInput = pos[0];
             clampOutput = pos[0];
-            smoothHold = pos[0];
+            dsHold = pos[0];
+            dsOutput = pos[0];
             smoothOutput = pos[0];
             adaptOutput = pos[0];
             filterOutput = pos[0];
@@ -712,47 +703,6 @@ namespace Saturn
         void SwapID(int i) {
             tabletType = i;
             kf.SwapID(i);
-        }
-
-        public void IDTablet(string name, ref int tabletType) {
-            if (!iflag){
-                iflag = true;
-                Identify(name, ref tabletType);
-                Log.Write("Multifilter", "Tablet: " + name);
-                switch (tabletType) {
-                    case 1:
-                        Log.Write("Multifilter", "Prediction is enhanced heavily.");
-                        Log.Write("Multifilter", "Press/lift bugging is mitigated.");
-                        Log.Write("Multifilter", "Confident timing system is in use.");
-                        rpsAvg = 302.8;
-                        secAvg = 0.0033025;
-                        msAvg = 3.3025;
-                        reportMsAvg = 3.3025;
-                    break;
-                    case 2:
-                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
-                        Log.Write("Multifilter", "Press/lift bugging is mitigated (hopefully).");
-                    break;
-                    case 3:
-                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
-                    break;
-                    case 4:
-                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
-                    break;
-                    case 5:
-                        Log.Write("Multifilter", "Prediction is enhanced (hopefully).");
-                        Log.Write("Multifilter", "Press/lift bugging is mitigated (hopefully).");
-                    break;
-                    case 6:
-                        Log.Write("Multifilter", "Prediction is enhanced.");
-                        Log.Write("Multifilter", "Hover bugging when interacting with certain settings is mitigated.");
-                        Log.Write("Multifilter", "Button-press bugging is mitigated.");
-                    break;
-                    default:
-                        Log.Write("Multifilter", "No changes to be made.");
-                    break;
-                }
-            }
         }
 
         public void DragSettings() {
@@ -769,6 +719,7 @@ namespace Saturn
             frameShiftU = frameShift;
             rInnerU = rInner;
             stockWeightU = stockWeight;
+
             smoothDistU = smoothDist;
             sepMultU = sepMult;
             aResponseU = aResponse;
@@ -792,6 +743,7 @@ namespace Saturn
             frameShiftU = frameShift;
             rInnerU = rInner;
             stockWeightU = stockWeight;
+
             smoothDistU = smoothDist;
             sepMultU = sepMult;
             aResponseU = aResponse;
@@ -914,7 +866,7 @@ namespace Saturn
         public Double2 c1d;
         public bool[]? auxButtons;
         public bool[] lastPenButtons = new bool[HMAX];
-        public Double2 smoothHold, emPos;
+        public Double2 dsHold, emPos;
         
         public double pointaccel;
 
@@ -965,13 +917,12 @@ namespace Saturn
         public bool tabletToggle;
         public Double2 clampHold, clampOutput;
         public Double2 lastClampInput;
+        public Double2 dsOutput;
         public Double2 smoothOutput;
         public Double2 adaptOutput;
         public Double2 filterOutput;
 
         public double accumulatedRFMovementTime;
-
-        public bool RFDirMovementActive;
 
         public bool interp;
         public int wireCode;
