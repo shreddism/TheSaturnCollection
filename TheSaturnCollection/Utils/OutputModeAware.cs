@@ -1,12 +1,9 @@
-﻿using System;
-using System.Numerics;
+﻿using System.Numerics;
 using OpenTabletDriver;
-using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.DependencyInjection;
-using OpenTabletDriver.Plugin.Output;
-using OpenTabletDriver.Plugin.Tablet;
 
 namespace Saturn;
+
 public abstract class OutputModeAware : IPositionedPipelineElement<IDeviceReport>
 { 
     public OutputMode GetOutputMode() {
@@ -51,10 +48,12 @@ public abstract class OutputModeAware : IPositionedPipelineElement<IDeviceReport
 
     public Vector2 GetMaxCoords() {
         if (outputMode.Type == OutputType.absolute && absoluteOutputMode != null) 
-            return new Vector2(absoluteOutputMode.Tablet.Properties.Specifications.Digitizer.MaxX, absoluteOutputMode.Tablet.Properties.Specifications.Digitizer.MaxY);
+            return new Vector2(absoluteOutputMode.Tablet.Properties.Specifications.Digitizer.MaxX, 
+            absoluteOutputMode.Tablet.Properties.Specifications.Digitizer.MaxY);
         
         if (outputMode.Type == OutputType.relative && relativeOutputMode != null) 
-            return new Vector2(relativeOutputMode.Tablet.Properties.Specifications.Digitizer.MaxX, relativeOutputMode.Tablet.Properties.Specifications.Digitizer.MaxY);
+            return new Vector2(relativeOutputMode.Tablet.Properties.Specifications.Digitizer.MaxX, 
+            relativeOutputMode.Tablet.Properties.Specifications.Digitizer.MaxY);
         
         TryResolveOutputMode();
         return default;

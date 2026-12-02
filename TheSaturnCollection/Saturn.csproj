@@ -10,7 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+    <Using Include="OpenTabletDriver.Plugin" />
+    <Using Include="OpenTabletDriver.Plugin.Attributes" />
+    <Using Include="OpenTabletDriver.Plugin.Output" />
+    <Using Include="OpenTabletDriver.Plugin.Tablet" />
     <PackageReference Include="OpenTabletDriver.Plugin" Version="0.6.6.2" />
     <PackageReference Include="OpenTabletDriver" Version="0.6.6.2" />
   </ItemGroup>

@@ -1,15 +1,7 @@
-using System;
 using System.Numerics;
-using OpenTabletDriver;
-using OpenTabletDriver.Plugin;
-using OpenTabletDriver.Plugin.Attributes;
-using OpenTabletDriver.Plugin.Output;
-using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Timing;
 using OpenTabletDriver.Plugin.DependencyInjection;      
 using OpenTabletDriver.Plugin.Platform.Pointer; 
-using System.Linq;
-using System.Collections.Generic;
 using static Saturn.Utils;
 
 namespace Saturn;
@@ -26,7 +18,6 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
             AttemptInitialization();
 
         bool dropFlag = false;
-
         if (initFlag) {
             if (deviceReport is ITabletReport report) {
                 reportIsFirstAfterConsume = true;
@@ -71,9 +62,8 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
                 report.Position = lastPostTransformInput;
                 return report;
             }
-            else {
+            else
                 firstSinceDrops = true;
-            }
         } 
 
         float transformTime = (float)transformStopwatch.Restart().TotalMilliseconds;
@@ -101,7 +91,6 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
             initPersistHandledFlag = false;
             resetCode = 0;
             report.Position = lastPostTransformInput;
-
             return report;
         }
         else if ((!transformCompleteFlag) && (resetCode == 0) && (persistentResetCode > 0)) {
@@ -128,9 +117,8 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
                     holdPos = report.Position;
                     holdingResetFlag = true;
                 }
-                else {
+                else
                     report.Position = holdPos;
-                }
 
                 if (lastResetCode != 1 && tLogInfo) {
                     Log.Write("CustomResetAbsoluteMode", "Setting the tablet area's center to the cursor's position...");
@@ -280,6 +268,7 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
                         Input.Position = saveInputPosition;
                         Output.Position = saveOutputPosition;
                     }
+
                     report.Position = lastOutput; 
                 }
 
@@ -360,7 +349,6 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
     public static bool refresh = true;
 
     bool initPersistHandledFlag = false;
-
     bool draggingFlag = false;
     Vector2 dragPos;    
     Vector2 dragOffset;
@@ -368,51 +356,39 @@ public class CustomResetAbsoluteMode : AbsoluteOutputMode
     static Vector2 lastPostTransformInput;
     static Vector2 lastOutput;
     Vector2 dragHold;
-
     int maxDrops;
     int dropsRemaining;
     int bResetCode;
     int resetCode;
     static int lastResetCode;
     static int persistentResetCode;
-
     int tPersistenceCode;
-
     Matrix3x2 StockMatrix;
-
     Vector2 stockInput;
     Vector2 stockOutput;
-
     static Vector2 saveInputPosition;
     static Vector2 saveOutputPosition;
     static bool saveCenterFlag = false;
-
     bool initFlag = false;
     bool bInitFlag = false;
     static bool holdingResetFlag = false;
     bool transformCompleteFlag = false;
     bool stockResetFlag = false;
-
     int outputCompleteIgnores;
-
     bool bPressFlag = false;
     bool bReleaseFlag = false;
-    
     static Vector2 holdPos;
     Vector2 mmScale;
+
     private HPETDeltaStopwatch readStopwatch = new HPETDeltaStopwatch();
     private HPETDeltaStopwatch transformStopwatch = new HPETDeltaStopwatch();
 
     bool reportIsFirstAfterConsume = false;
-
     static bool savedFlag = false;
-
     float tResetTime;
     int tResetCode;
     bool tResetFlag;
-
     bool tTimeProximity;
-
     bool tLogInfo;
 }
 
