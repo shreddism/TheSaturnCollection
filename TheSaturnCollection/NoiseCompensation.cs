@@ -1,10 +1,14 @@
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Tablet;
+using OpenTabletDriver.Plugin.Output;
+using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Timing;  
 using static Saturn.Utils;     
 
 namespace Saturn;
 
 [PluginName("Saturn - Noise Compensation")]
-public class HRRNC : IPositionedPipelineElement<IDeviceReport>
+public class HRRNC : IPositionedPipelineElement<IDeviceReport> // No change to class name to preserve user settings from old
 {
     public HRRNC() : base()
     {

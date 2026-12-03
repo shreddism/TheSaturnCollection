@@ -1,4 +1,8 @@
 using System.Runtime.Intrinsics;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Tablet;
+using OpenTabletDriver.Plugin.Output;
+using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Timing;
 using static Saturn.Utils;
 

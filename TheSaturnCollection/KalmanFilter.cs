@@ -1,6 +1,10 @@
 using System.Runtime.Intrinsics;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics.X86;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Tablet;
+using OpenTabletDriver.Plugin.Output;
+using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Timing;
 using static Saturn.Utils;
 using static Saturn.MultifilterConfig;

@@ -1,4 +1,8 @@
 using System.Numerics;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Tablet;
+using OpenTabletDriver.Plugin.Output;
+using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Timing;
 using OpenTabletDriver.Plugin.DependencyInjection;      
 using OpenTabletDriver.Plugin.Platform.Pointer; 
