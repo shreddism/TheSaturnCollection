@@ -83,7 +83,6 @@ public class PostProcessing : OutputModeAware
     public override void Consume(IDeviceReport value) 
     {
         if (value is ITabletReport report) {
-            Console.WriteLine("xd");
             outputMode = GetOutputMode();
             if (outputMode.Type == OutputType.absolute) {
                 currPosition = new Double2(report.Position);

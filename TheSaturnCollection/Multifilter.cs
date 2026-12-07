@@ -3,7 +3,6 @@ using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Output;
 using OpenTabletDriver.Plugin.Attributes;
-using OpenTabletDriver.Plugin.Timing;
 using OpenTabletDriver.Plugin.DependencyInjection;
 using static Saturn.Utils;
 
@@ -59,7 +58,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
         set => _rInner = Math.Max(value, 0.0);
         get => _rInner;
     }
-    public double _rInner = 25.0;
+    public double _rInner = 20.0;
 
     [Property("Distance Smoothing"), DefaultPropertyValue(20.0), ToolTip
     (
@@ -73,21 +72,20 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
         set => _smoothDist = Math.Max(value, 0.0);
         get => _smoothDist;
     }
-    public double _smoothDist = 50.0;
+    public double _smoothDist = 20.0;
 
     [Property("Separated Threshold Mult"), DefaultPropertyValue(1.0), ToolTip
     (
         "Possible range: 0.5 - any, default 1.0\n\n" +
 
-        "This multiplies the amount of movement needed to recover from all smoothing to raw, not counting inner radius.\n" +  
-        "The maximum amount of recovery is determined by the stock weight."
+        "This multiplies the amount of movement needed to recover from all smoothing to raw, not counting inner radius."
     )]
     public double sepMult
     {
         set => _sepMult = Math.Max(value, 0.5);
         get => _sepMult;
     }
-    public double _sepMult = 0.5;
+    public double _sepMult = 1.0;
 
     [Property("Accel Response Aggressiveness"), DefaultPropertyValue(0.0), ToolTip
     (
@@ -97,7 +95,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
         "This adaptively brings that to sharp acceleration, so your cursor won't lock up on a small movement.\n" +
         "Sensitivity is based on Area Scale and X modifier.\n" +
         "Putting this too high, like above ~2, will make the cursor far less readable, so it isn't recommended.\n" +
-        "May not work well in certain cases.\n" +
+        "May not work well in certain cases that decrease input stability.\n" +
         "General users - don't put above 0."
     )]
     public double aResponse
@@ -111,8 +109,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
     (
         "Possible range: 0.01 - 5.0, default 0.5\n\n" +
 
-        "Multiplies every area-subjective threshold.\n" +
-        "If you are unsure, see the wiki instructions."
+        "Multiplies area-subjective thresholds for accel response."
     )]
     public double areaScale
     { 
@@ -128,7 +125,8 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
         "Acts as aspect ratio compensation.\n" +
         "Only matters if you want to make the filter screen-space with a non-fixed aspect ratio.\n" +
         "Divide display area ratio by tablet area ratio, then use that value.\n" +
-        "If you are unsure, see the wiki instructions."
+        "For example, if your display aspect ratio is 16:9, and your tablet area is 4:3,\n" +
+        "(16/9)/(4/3) works out to 4/3 or 1.333..."
     )]
     public double xMod
     { 
@@ -140,7 +138,11 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
     [BooleanProperty("Read Config File", ""), DefaultPropertyValue(false), ToolTip
     (
         "A config file can be created which can pass extra settings to the filter.\n" +
-        "The filter attempts to read the file for your specific tablet if enabled."
+        "The filter attempts to read the file for your specific tablet if enabled.\n" +
+        "The file is looked for in the location:\n" +
+        "(OTD location)/SaturnConfig/Tablet Name.json\n" +
+        "and OTD is found at:\n" +
+        "(OTD location)/OpenTabletDriver.Daemon"
     )]
     public bool ExGate { set; get; } = false;
 

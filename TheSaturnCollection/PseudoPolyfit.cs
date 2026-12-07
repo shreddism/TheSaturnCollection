@@ -140,7 +140,6 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
     public event Action<IDeviceReport>? Emit;
 
     public HPETDeltaStopwatch reportStopwatch = new HPETDeltaStopwatch();
-    public HPETDeltaStopwatch perf = new HPETDeltaStopwatch();
 
     public void Consume(IDeviceReport value)
     {
@@ -246,8 +245,8 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
                             dyrEnd++;
                         }
 
-                        dxrStart = Math.Clamp(dxrStart, 1, 9);
-                        dyrStart = Math.Clamp(dyrStart, 1, 9);
+                        dxrStart = Math.Clamp(dxrStart, 1, 17);
+                        dyrStart = Math.Clamp(dyrStart, 1, 17);
                         dxrEnd = Math.Max(dxrStart, Math.Min(derivatives, dxrEnd));
                         dyrEnd = Math.Max(dyrStart, Math.Min(derivatives, dyrEnd));
                         srStart = Math.Max(srStart, Math.Max(dxrEnd, dyrEnd) + 1);
@@ -286,14 +285,15 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
                         ty /= (double)((dyrEnd - dyrStart) + 1);
                     }
                     else {
-                        tx = Fit(useSamples, useDerivativesX, PPFWeights, ax);
-                        ty = Fit(useSamples, useDerivativesY, PPFWeights, ay);
                         if (useDerivativesX == useSamples - 1 && 
                         useDerivativesY == useSamples - 1) {
                             tx = adjpoint[0].X;
                             ty = adjpoint[0].Y;
                             break;
                         }
+                        Console.WriteLine(useDerivativesX);
+                        tx = Fit(useSamples, useDerivativesX, PPFWeights, ax);
+                        ty = Fit(useSamples, useDerivativesY, PPFWeights, ay);
                     }
 
                     double dx = Math.Abs(tx - adjpoint[0].X);
