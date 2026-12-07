@@ -2,7 +2,7 @@
 
 ### Most Recent Update
 
-1.2.2.0 - Releases page will have update notes.
+1.3.0.0 - Releases page will have update notes. General information will be put on the wiki page before the update is pushed.
 
 # Important
 
