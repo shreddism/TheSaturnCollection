@@ -1,7 +1,3 @@
-using System;
-using System.IO;
-using System.Numerics;
-using System.Reflection;
 using System.Text.Json;
 using OpenTabletDriver.Plugin;
 

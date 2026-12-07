@@ -28,22 +28,22 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
     
     [Property("Position - Samples"), DefaultPropertyValue(16), ToolTip
     (
-        "Possible range: (position derivatives + 1) - 64, default 16\n\n" + POLYFIT_TOOLTIP
+        "Possible range: (position derivatives + 1) - 128, default 16\n\n" + POLYFIT_TOOLTIP
     )]
     public int samples
     {
-        set => _samples = Math.Clamp(value, 2, 64);
+        set => _samples = Math.Clamp(value, 2, 128);
         get => _samples;
     }
     public int _samples = 16;
 
     [Property("Position - Derivatives"), DefaultPropertyValue(2), ToolTip
     (
-        "Possible range: 1 - 8, default 2\n\n" + POLYFIT_TOOLTIP
+        "Possible range: 1 - 16, default 2\n\n" + POLYFIT_TOOLTIP
     )]
     public int derivatives
     {
-        set => _derivatives = Math.Clamp(value, 1, 8);
+        set => _derivatives = Math.Clamp(value, 1, 16);
         get => _derivatives;
     }
     public int _derivatives = 2;
@@ -95,44 +95,44 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
 
     [Property("Velocity - 1D Location"), DefaultPropertyValue(4), ToolTip
     (
-        "Possible range: 2 - 32, default 4\n\n" + VELOCITY_TOOLTIP
+        "Possible range: 2 - 64, default 4\n\n" + VELOCITY_TOOLTIP
     )]
     public int v1SampleRange
     {
-        set => _v1SampleRange = Math.Clamp(value, 2, 32);
+        set => _v1SampleRange = Math.Clamp(value, 2, 64);
         get => _v1SampleRange;
     }
     public int _v1SampleRange = 4;
 
     [Property("Velocity - 1D Fit Count"), DefaultPropertyValue(4), ToolTip
     (
-        "Possible range: 0 - 32, default 4\n\n" + VELOCITY_TOOLTIP
+        "Possible range: 0 - 64, default 4\n\n" + VELOCITY_TOOLTIP
     )]
     public int v1SampleCount
     {
-        set => _v1SampleCount = Math.Clamp(value, 0, 32);
+        set => _v1SampleCount = Math.Clamp(value, 0, 64);
         get => _v1SampleCount;
     }
     public int _v1SampleCount = 4;
 
     [Property("Velocity - 2D Location"), DefaultPropertyValue(8), ToolTip
     (
-        "Possible range: 3 - 32, default 8\n\n" + VELOCITY_TOOLTIP
+        "Possible range: 3 - 64, default 8\n\n" + VELOCITY_TOOLTIP
     )]
     public int v2SampleRange
     {
-        set => _v2SampleRange = Math.Clamp(value, 3, 32);
+        set => _v2SampleRange = Math.Clamp(value, 3, 64);
         get => _v2SampleRange;
     }
     public int _v2SampleRange = 8;
 
     [Property("Velocity - 2D Fit Count"), DefaultPropertyValue(2), ToolTip
     (
-        "Possible range: 0 - 32, default 2\n\n" + VELOCITY_TOOLTIP
+        "Possible range: 0 - 64, default 2\n\n" + VELOCITY_TOOLTIP
     )]
     public int v2SampleCount
     {
-        set => _v2SampleCount = Math.Clamp(value, 0, 32);
+        set => _v2SampleCount = Math.Clamp(value, 0, 64);
         get => _v2SampleCount;
     }
     public int _v2SampleCount = 2;

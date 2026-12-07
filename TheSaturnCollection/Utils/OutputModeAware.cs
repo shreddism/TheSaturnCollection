@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using OpenTabletDriver;
+﻿using OpenTabletDriver;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Output;

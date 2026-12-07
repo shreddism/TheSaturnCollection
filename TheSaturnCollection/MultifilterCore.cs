@@ -92,7 +92,7 @@ public class MultifilterCore
         }
     }
 
-    public void Consume(ref ITabletReport report)
+    public void Consume(ITabletReport report)
     {
         if (ExGate && config.Enabled) 
             if (config.HoverSettingsEnabled) {
@@ -205,16 +205,16 @@ public class MultifilterCore
             lastTime = tOverride;
         }
 
-        StatUpdate(ref report);
-        ConsumeFilterPass(ref report);
+        StatUpdate(report);
+        ConsumeFilterPass(report);
     }
 
-    public void Update(ref ITabletReport report) 
+    public void Update(ITabletReport report) 
     {
         updateTime = (double)updateStopwatch.Restart().TotalMilliseconds;
         altTime = (double)altTimingStopwatch.Restart().TotalMilliseconds;
         if (emergency != 0) {
-            EUpdate(ref report);
+            EUpdate(report);
             return;
         } 
 
@@ -234,8 +234,7 @@ public class MultifilterCore
             startOutput = Double2.Lerp(intpos[1], intpos[0], t);
 
         if (!pointFlag) {
-            filterInput = startOutput;
-            FilterPass();
+            FilterPass(startOutput);
             outputInternal = filterOutput;
         }
         else 
@@ -260,16 +259,14 @@ public class MultifilterCore
         consume = false;
     }
 
-    void EUpdate(ref ITabletReport report) {
+    void EUpdate(ITabletReport report) {
         report.Pressure = pressure[0];
         lastTime = 0;
         etick = 0;
 
         if (eflag) {
-            if (!pointFlag) {
-                filterInput = pos[0];
-                FilterPass();
-            }
+            if (!pointFlag)
+                FilterPass(pos[0]);
 
             double eTime = 
             ((double)reportStopwatch.Elapsed.TotalSeconds * Frequency / reportMsAvg) * (expect);
@@ -289,7 +286,7 @@ public class MultifilterCore
         }
     }
 
-    void StatUpdate(ref ITabletReport report) 
+    void StatUpdate(ITabletReport report) 
     {
         InsertAtFirst(pos, new Double2(report.Position));
         InsertAtFirst(rawpos, new Double2(report.Position));
@@ -358,7 +355,7 @@ public class MultifilterCore
         return smoothed;
     }
 
-    void ConsumeFilterPass(ref ITabletReport report) 
+    void ConsumeFilterPass(ITabletReport report) 
     {
         if (interp) {
             PredictPass();    
@@ -372,8 +369,7 @@ public class MultifilterCore
         }
         
         if (pointFlag) {
-            filterInput = stpos;
-            FilterPass();
+            FilterPass(stpos);
             InsertAtFirst(intpos, filterOutput);
             if (!interp) {
                 intpos[0].X /= xModU;
@@ -483,7 +479,7 @@ public class MultifilterCore
             emergency = 5;
     }
 
-    void FilterPass()
+    void FilterPass(Double2 filterInput)
     {
         ClampFunction(filterInput);
         DSFunction(clampOutput);
@@ -919,7 +915,6 @@ public class MultifilterCore
     public uint hoverDistance;
     
     public uint[] pressure = new uint[2];
-    public Double2 filterInput;
     public Double2 startOutput, outputInternal;
     public Double2 lastOutputPos, dirOfOutput;
     public Double2 unconvertedOutput;

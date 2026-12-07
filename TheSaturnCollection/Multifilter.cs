@@ -3,8 +3,8 @@ using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Output;
 using OpenTabletDriver.Plugin.Attributes;
-using OpenTabletDriver.Plugin.DependencyInjection;
 using OpenTabletDriver.Plugin.Timing;
+using OpenTabletDriver.Plugin.DependencyInjection;
 using static Saturn.Utils;
 
 namespace Saturn;
@@ -206,7 +206,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
                 return;
             }
 
-            filterCore.Consume(ref report);
+            filterCore.Consume(report);
 
             if (interp) {
                 if (filterCore.wireFlag)
@@ -225,7 +225,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
     protected override void UpdateState()
     {
         if (init && interp && State is ITabletReport report && PenIsInRange()) {   
-            filterCore.Update(ref report);
+            filterCore.Update(report);
             OnEmit();
         }
     }
