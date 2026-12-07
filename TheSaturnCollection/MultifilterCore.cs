@@ -92,7 +92,7 @@ public class MultifilterCore
         }
     }
 
-    public void Consume(ITabletReport report)
+    public void Consume(ref ITabletReport report)
     {
         if (ExGate && config.Enabled) 
             if (config.HoverSettingsEnabled) {
@@ -205,42 +205,16 @@ public class MultifilterCore
             lastTime = tOverride;
         }
 
-        StatUpdate(report);
-        ConsumeFilterPass(report);
+        StatUpdate(ref report);
+        ConsumeFilterPass(ref report);
     }
 
-    public void Update(ITabletReport report) 
+    public void Update(ref ITabletReport report) 
     {
         updateTime = (double)updateStopwatch.Restart().TotalMilliseconds;
         altTime = (double)altTimingStopwatch.Restart().TotalMilliseconds;
         if (emergency != 0) {
-            report.Pressure = pressure[0];
-            lastTime = 0;
-            etick = 0;
-
-            if (eflag) {
-                if (!pointFlag) {
-                    filterInput = pos[0];
-                    FilterPass();
-                }
-
-                double eTime = 
-                ((double)reportStopwatch.Elapsed.TotalSeconds * Frequency / reportMsAvg) * (expect);
-                
-                double scale = Math.Min((((double)(5 - emergency) + Math.Min(eTime, 1.0)) * 0.2), 1.0);
-                outputInternal = Double2.Lerp(emPos, filterOutput, scale); 
-                unconvertedOutput = new Double2(outputInternal.X / xModU, outputInternal.Y);
-                dirOfOutput = (unconvertedOutput - lastOutputPos);
-                report.Position = unconvertedOutput.AsVector2();
-                lastOutputPos = unconvertedOutput;
-            }
-            else { 
-                ERefresh();
-                unconvertedOutput = new Double2(filterOutput.X / xModU, filterOutput.Y);
-                report.Position = unconvertedOutput.AsVector2();
-                lastOutputPos = unconvertedOutput;
-            }
-
+            EUpdate(ref report);
             return;
         } 
 
@@ -254,9 +228,8 @@ public class MultifilterCore
             lastTime = t;
         }
 
-        if (tabletType >= 0) {
+        if (tabletType >= 0)
             startOutput = Trajectory(intpos[0], intpos[1], intpos[2], t);
-        }
         else
             startOutput = Double2.Lerp(intpos[1], intpos[0], t);
 
@@ -287,7 +260,36 @@ public class MultifilterCore
         consume = false;
     }
 
-    void StatUpdate(ITabletReport report) 
+    void EUpdate(ref ITabletReport report) {
+        report.Pressure = pressure[0];
+        lastTime = 0;
+        etick = 0;
+
+        if (eflag) {
+            if (!pointFlag) {
+                filterInput = pos[0];
+                FilterPass();
+            }
+
+            double eTime = 
+            ((double)reportStopwatch.Elapsed.TotalSeconds * Frequency / reportMsAvg) * (expect);
+            
+            double scale = Math.Min((((double)(5 - emergency) + Math.Min(eTime, 1.0)) * 0.2), 1.0);
+            outputInternal = Double2.Lerp(emPos, filterOutput, scale); 
+            unconvertedOutput = new Double2(outputInternal.X / xModU, outputInternal.Y);
+            dirOfOutput = (unconvertedOutput - lastOutputPos);
+            report.Position = unconvertedOutput.AsVector2();
+            lastOutputPos = unconvertedOutput;
+        }
+        else { 
+            ERefresh();
+            unconvertedOutput = new Double2(filterOutput.X / xModU, filterOutput.Y);
+            report.Position = unconvertedOutput.AsVector2();
+            lastOutputPos = unconvertedOutput;
+        }
+    }
+
+    void StatUpdate(ref ITabletReport report) 
     {
         InsertAtFirst(pos, new Double2(report.Position));
         InsertAtFirst(rawpos, new Double2(report.Position));
@@ -301,7 +303,6 @@ public class MultifilterCore
         InsertAtFirst(jerk, accel[0] - accel[1]);
         InsertAtFirst(pressure, report.Pressure);
         pointaccel = ddir[0].Length();
-
 
         if (config.Enabled)
             ScaleValues(); 
@@ -357,7 +358,7 @@ public class MultifilterCore
         return smoothed;
     }
 
-    void ConsumeFilterPass(ITabletReport report) 
+    void ConsumeFilterPass(ref ITabletReport report) 
     {
         if (interp) {
             PredictPass();    

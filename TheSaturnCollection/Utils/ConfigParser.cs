@@ -3,6 +3,7 @@ using System.IO;
 using System.Numerics;
 using System.Reflection;
 using System.Text.Json;
+using OpenTabletDriver.Plugin;
 
 namespace Saturn; 
 
@@ -129,27 +130,37 @@ public class MultifilterConfig
 
 public class MultifilterConfigParser 
 {
-    public static int ReadConfig(ref MultifilterConfig cfg, string name) 
+    public static void ReadConfig(ref MultifilterConfig config, string name) 
     {
+        
+        int res = 0;
         string exPath = Path.Combine(AppContext.BaseDirectory, "SaturnConfig", name + ".json");
         if (File.Exists(exPath)) {
             try {
                 string json = File.ReadAllText(exPath);
                 var loaded = JsonSerializer.Deserialize<MultifilterConfig>(json);
                 if (loaded != null) {
-                    cfg = loaded;
-                    cfg.Enable();
+                    config = loaded;
+                    config.Enable();
                 }
                 else {
-                    return 3;
+                    res = 3;
                 }
             }
             catch {
-                return 2;
+                res = 2;
             }
-            return 0;
         } 
-        else return 1;
+        else 
+            res = 1;
+
+        if (res != 0) {
+            config = new MultifilterConfig();
+            Log.Write("Multifilter", "Config file could not be read. Resetting to defaults.", LogLevel.Warning, false, false);
+        }
+        else {
+            Log.Write("Multifilter", "Config file read successfully.", LogLevel.Info, false, false);
+        }   
     }
 }
 

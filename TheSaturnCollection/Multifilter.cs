@@ -189,32 +189,32 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
         if (!init) 
             return;
 
-        if (filter.init && State is IProximityReport proxReport) {
-            filter.ConsumeProximityReport(proxReport);
+        if (filterCore.init && State is IProximityReport proxReport) {
+            filterCore.ConsumeProximityReport(proxReport);
         }
 
-        if ((filter.tabletType == 6 && State is IAuxReport g620aux)) {
-            filter.auxButtons = (bool[])g620aux.AuxButtons.Clone();
-            filter.emergency = 5;
-            filter.eflag = false;
+        if ((filterCore.tabletType == 6 && State is IAuxReport g620aux)) {
+            filterCore.auxButtons = (bool[])g620aux.AuxButtons.Clone();
+            filterCore.emergency = 5;
+            filterCore.eflag = false;
         }
 
         if (State is ITabletReport report) {  
-            if (!filter.init) {
-                filter.Initialize(report);
+            if (!filterCore.init) {
+                filterCore.Initialize(report);
                 OnEmit();
                 return;
             }
 
-            filter.Consume(report);
+            filterCore.Consume(ref report);
 
             if (interp) {
-                if (filter.wireFlag)
+                if (filterCore.wireFlag)
                     UpdateState();
             }
             else {
-                report.Position = filter.intpos[0].AsVector2();
-                report.Pressure = filter.pressure[0];
+                report.Position = filterCore.intpos[0].AsVector2();
+                report.Pressure = filterCore.pressure[0];
                 OnEmit();
             }
         }
@@ -225,7 +225,7 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
     protected override void UpdateState()
     {
         if (init && interp && State is ITabletReport report && PenIsInRange()) {   
-            filter.Update(report);
+            filterCore.Update(ref report);
             OnEmit();
         }
     }
@@ -234,29 +234,17 @@ public class Multifilter : AsyncPositionedPipelineElement<IDeviceReport>
     public void Initialize() 
     {
         if (!init && Tablet != null) {
-            ReadConfig();
-            filter = new MultifilterCore(this);
+            if (ExGate)
+                MultifilterConfigParser.ReadConfig(ref config, Tablet.Properties.Name);
+                
+            filterCore = new MultifilterCore(this);
             init = true;
         }
     }
 
-    public void ReadConfig() 
-    {
-        if (ExGate) {
-            configStatus = MultifilterConfigParser.ReadConfig(ref config, Tablet.Properties.Name);
-            if (configStatus != 0) {
-                config = new MultifilterConfig();
-                Log.Write("Multifilter", "Config file could not be read. Resetting to defaults.", LogLevel.Warning, false, false);
-            }
-            else {
-                Log.Write("Multifilter", "Config file read successfully.", LogLevel.Info, false, false);
-            }
-        }
-    }
     bool init;
-    int configStatus = 0;
 
-    MultifilterCore? filter;
+    MultifilterCore? filterCore;
     public MultifilterConfig config = new MultifilterConfig();
 
     [TabletReference]

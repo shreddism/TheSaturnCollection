@@ -190,7 +190,6 @@ public class HRRNC : IPositionedPipelineElement<IDeviceReport> // No change to c
 
     public event Action<IDeviceReport>? Emit;
 
-
     public void Consume(IDeviceReport value)
     {
         if (value is not ITabletReport report) { 
