@@ -291,7 +291,6 @@ public class PseudoPolyfit : IPositionedPipelineElement<IDeviceReport>
                             ty = adjpoint[0].Y;
                             break;
                         }
-                        Console.WriteLine(useDerivativesX);
                         tx = Fit(useSamples, useDerivativesX, PPFWeights, ax);
                         ty = Fit(useSamples, useDerivativesY, PPFWeights, ay);
                     }
